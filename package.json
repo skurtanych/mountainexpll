@@ -16,7 +16,8 @@
     "cypress:run": "cypress run",
     "preview": "vite preview",
     "prepare": "husky",
-    "api": "node --watch server/index.js"
+    "api": "node --watch --env-file=.env server/index.js",
+    "seed": "node --env-file=.env server/seed.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
