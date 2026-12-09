@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { pool, query } from './db.js'
 
-const json = JSON.parse(readFileSync(new URL('../mountains.json', import.meta.url), 'utf-8'))
+const json = JSON.parse(readFileSync(new URL('../db.json', import.meta.url), 'utf-8'))
 
 const sql = `
   INSERT INTO mountains
