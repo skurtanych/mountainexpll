@@ -2,7 +2,7 @@ import { ArrowRight, CalendarDays, MapPin, Mountain, MountainSnow, X } from 'luc
 import styles from './MountainModal.module.css'
 import { classNames } from '../classNames'
 
-export default function MountainModal({ mountain, language, t, onClose }) {
+export default function MountainModal({ mountain, language, t, user, onBook, onClose }) {
   if (!mountain) return null
 
   return (
@@ -65,11 +65,12 @@ export default function MountainModal({ mountain, language, t, onClose }) {
           <button
             className={classNames(styles, 'button', 'button--lime', 'mountain-modal__book')}
             type="button"
+            onClick={() => onBook(mountain)}
           >
-            {t.book}
+            {user ? t.book : t.loginToBook}
             <ArrowRight size={17} />
           </button>
-          <p className={classNames(styles, 'mountain-modal__note')}>{t.demoNote}</p>
+          {!user && <p className={classNames(styles, 'mountain-modal__note')}>{t.demoNote}</p>}
         </div>
       </section>
     </div>

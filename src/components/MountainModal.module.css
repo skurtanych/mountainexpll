@@ -19,9 +19,6 @@
   height: 1px;
   background: var(--lime);
 }
-.hero .eyebrow {
-  color: #d4ded5;
-}
 .button {
   min-height: 46px;
   padding: 0 18px;
@@ -57,21 +54,6 @@
 .button--outline:hover {
   border-color: var(--lime);
   color: var(--lime);
-}
-.section-heading p:not(.eyebrow) {
-  margin: 0;
-  color: var(--muted);
-  font-size: 12px;
-}
-.section-heading .eyebrow {
-  margin-bottom: 14px;
-}
-.login-aside > p:not(.eyebrow) {
-  max-width: 300px;
-  margin: 16px 0;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.7;
 }
 .modal-backdrop {
   position: fixed;
@@ -170,10 +152,6 @@
   background: var(--lime);
 }
 @media (max-width: 640px) {
-  .login-aside > p:not(.eyebrow) {
-    margin: 9px 0;
-    font-size: 11px;
-  }
   .modal-backdrop {
     padding: 12px;
   }
@@ -201,9 +179,6 @@
   .mountain-modal__book {
     margin-top: 18px;
   }
-}
-.hero .eyebrow {
-  display: none;
 }
 .modal-backdrop {
   background-color: rgba(6, 17, 10, 0.88);
@@ -312,266 +287,5 @@
     min-height: 52px;
     margin-top: 18px;
     font-size: 10px;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes hero-reveal {
-  from {
-    transform: scale(1.035);
-    filter: brightness(0.7);
-  }
-  to {
-    transform: scale(1);
-    filter: brightness(1);
   }
 }

@@ -38,7 +38,6 @@ export default function Profile({
           {t.signOut}
         </button>
       </div>
-
       <div className={classNames(styles, 'account-user')}>
         <span className={classNames(styles, 'account-user__avatar')}>
           <UserRound size={20} />
@@ -46,14 +45,12 @@ export default function Profile({
         <span>{user.name}</span>
         <span className={classNames(styles, 'account-user__email')}>{user.email}</span>
       </div>
-
       {notice && (
         <div className={classNames(styles, 'notice', 'notice--success')} role="status">
           <Check size={16} />
           {notice}
         </div>
       )}
-
       <section className={classNames(styles, 'booking-panel')}>
         <div className={classNames(styles, 'booking-panel__title')}>
           <div>
@@ -62,7 +59,6 @@ export default function Profile({
           </div>
           <span>{bookings.length.toString().padStart(2, '0')}</span>
         </div>
-
         {bookings.length ? (
           <div className={classNames(styles, 'table-scroll')}>
             <table>
@@ -108,6 +104,7 @@ export default function Profile({
             </button>
           </div>
         )}
+        <p className={classNames(styles, 'booking-panel__note')}>{t.demoNote}</p>
       </section>
     </section>
   )
