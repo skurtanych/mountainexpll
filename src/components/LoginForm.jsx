@@ -20,25 +20,23 @@ export default function LoginForm({ t, notice, onSubmit }) {
       )}
       <label htmlFor="email">{t.email}</label>
       <input
-        id="email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        placeholder="traveler@mountains.ua"
-        defaultValue="traveler@mountains.ua"
-        required
+       id="email"
+       name="email"
+       type="email"
+       autoComplete="email"
+       placeholder="name@example.com"
+      required
       />
       <label htmlFor="password">{t.password}</label>
-      <input
-        id="password"
-        name="password"
-        type="password"
-        autoComplete="current-password"
-        minLength="6"
-        placeholder="••••••••"
-        defaultValue="mountainpass"
-        required
-      />
+     <input
+      id="password"
+      name="password"
+      type="password"
+      autoComplete="current-password"
+     minLength="6"
+    placeholder="••••••••"
+    required
+   />
       <button
         className={classNames(styles, 'button', 'button--lime', 'login-form__submit')}
         type="submit"
