@@ -9,11 +9,19 @@ export function getToken() {
 }
 
 export function setToken(token) {
-  localStorage.setItem(TOKEN_KEY, token)
+  try {
+    localStorage.setItem(TOKEN_KEY, token)
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
 }
 
 export function clearToken() {
-  localStorage.removeItem(TOKEN_KEY)
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
 }
 
 export function authHeaders() {

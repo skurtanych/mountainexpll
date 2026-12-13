@@ -2,25 +2,59 @@ import bcrypt from 'bcryptjs'
 import cors from 'cors'
 import express from 'express'
 import { authRequired, signToken } from './auth.js'
-import { query, rowToBooking, rowToMountain } from './db.js'
+import { ensureDatabaseReady, query, rowToBooking, rowToMountain } from './db.js'
 
 const app = express()
-const PORT = process.env.PORT ?? 3001
+const PORT = Number(process.env.PORT ?? 3001)
 
-app.use(cors({ origin: process.env.CORS_ORIGIN?.split(',') ?? 'http://localhost:5173' }))
+const configuredOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean)
+
+const localDevOriginPattern = /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || configuredOrigins.includes(origin) || localDevOriginPattern.test(origin)) {
+        return callback(null, true)
+      }
+      return callback(new Error(`Origin ${origin} is not allowed by CORS`))
+    },
+    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+)
 app.use(express.json())
 
 const publicUser = ({ id, name, email }) => ({ id, name, email })
 
-app.get('/mountains', async (req, res) => {
+function isValidIsoDate(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  const parsed = new Date(Date.UTC(year, month - 1, day))
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month - 1 &&
+    parsed.getUTCDate() === day
+  )
+}
+
+app.get('/health', async (_req, res) => {
+  await query('SELECT 1')
+  res.json({ ok: true })
+})
+
+app.get('/mountains', async (_req, res) => {
   const rows = await query('SELECT * FROM mountains')
   res.json(rows.map(rowToMountain))
 })
 
 app.post('/auth/register', async (req, res) => {
-  const { name, email, password } = req.body
+  const { name, email, password } = req.body ?? {}
 
-  if (!name || !email || !password) {
+  if (!name?.trim() || !email?.trim() || !password) {
     return res.status(400).json({ message: 'name, email and password are required' })
   }
   if (password.length < 6) {
@@ -51,9 +85,9 @@ app.post('/auth/register', async (req, res) => {
 })
 
 app.post('/auth/login', async (req, res) => {
-  const { email, password } = req.body
+  const { email, password } = req.body ?? {}
 
-  if (!email || !password) {
+  if (!email?.trim() || !password) {
     return res.status(400).json({ message: 'email and password are required' })
   }
 
@@ -67,19 +101,25 @@ app.post('/auth/login', async (req, res) => {
   res.json({ token: signToken(user), user: publicUser(user) })
 })
 
+app.get('/auth/me', authRequired, (req, res) => {
+  res.json({ user: publicUser(req.user) })
+})
+
 app.get('/bookings', authRequired, async (req, res) => {
-  const rows = await query('SELECT * FROM bookings WHERE user_id = ? ORDER BY date', [req.user.id])
+  const rows = await query('SELECT * FROM bookings WHERE user_id = ? ORDER BY date, id', [
+    req.user.id,
+  ])
   res.json(rows.map(rowToBooking))
 })
 
 app.post('/bookings', authRequired, async (req, res) => {
-  const { mountain, date } = req.body
+  const { mountain, date } = req.body ?? {}
 
   if (!mountain || !date) {
     return res.status(400).json({ message: 'mountain and date are required' })
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(date))) {
-    return res.status(400).json({ message: 'date must be in YYYY-MM-DD format' })
+  if (!isValidIsoDate(date)) {
+    return res.status(400).json({ message: 'date must be a valid YYYY-MM-DD date' })
   }
 
   const found = await query('SELECT id FROM mountains WHERE id = ?', [mountain])
@@ -103,18 +143,41 @@ app.post('/bookings', authRequired, async (req, res) => {
 })
 
 app.delete('/bookings/:id', authRequired, async (req, res) => {
-  const [booking] = await query('SELECT * FROM bookings WHERE id = ?', [req.params.id])
+  const bookingId = Number(req.params.id)
+  if (!Number.isInteger(bookingId) || bookingId <= 0) {
+    return res.status(404).json({ message: 'Booking not found' })
+  }
+
+  const [booking] = await query('SELECT * FROM bookings WHERE id = ?', [bookingId])
 
   if (!booking) {
     return res.status(404).json({ message: 'Booking not found' })
   }
-  if (booking.user_id !== req.user.id) {
+  if (Number(booking.user_id) !== Number(req.user.id)) {
     return res.status(403).json({ message: 'You can only cancel your own bookings' })
   }
 
-  await query('DELETE FROM bookings WHERE id = ?', [req.params.id])
+  await query('DELETE FROM bookings WHERE id = ?', [bookingId])
   res.status(204).end()
 })
+
+app.use((_req, res) => {
+  res.status(404).json({ message: 'Not found' })
+})
+
+app.use((err, _req, res, next) => {
+  void next
+  if (err.message?.includes('not allowed by CORS')) {
+    return res.status(403).json({ message: err.message })
+  }
+  if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+    return res.status(400).json({ message: 'Invalid JSON payload' })
+  }
+  console.error(err)
+  res.status(500).json({ message: 'Internal server error' })
+})
+
+await ensureDatabaseReady()
 
 app.listen(PORT, () => {
   console.log(`API: http://localhost:${PORT}`)

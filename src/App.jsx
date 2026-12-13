@@ -22,10 +22,11 @@ function App() {
   const [language, setLanguage] = useState('ua')
   const [selectedMountain, setSelectedMountain] = useState(null)
   const [notice, setNotice] = useState('')
+  const [noticeType, setNoticeType] = useState('info')
   const [bookingError, setBookingError] = useState('')
   const t = copy[language]
 
-  const { user, login } = useAuth()
+  const { user, login, register } = useAuth()
   const { mutate } = useMutation()
   const mountainsQuery = useFetch(`${API_URL}/mountains`)
   const mountains = mountainsQuery.data ?? []
@@ -53,6 +54,7 @@ function App() {
 
   function resetView() {
     setNotice('')
+    setNoticeType('info')
     setBookingError('')
     setSelectedMountain(null)
   }
@@ -74,6 +76,7 @@ function App() {
       })
       setSelectedMountain(null)
       setNotice(language === 'ua' ? 'Заявку створено' : 'Booking created')
+      setNoticeType('success')
       navigate('/profile')
     } catch (err) {
       const isDuplicate = err.message.includes('already booked')
@@ -96,12 +99,29 @@ function App() {
   async function handleSignIn(event) {
     event.preventDefault()
     const form = new FormData(event.currentTarget)
+    const mode = form.get('mode') === 'register' ? 'register' : 'login'
+    const email = String(form.get('email') ?? '').trim()
+    const password = String(form.get('password') ?? '')
+    const name = String(form.get('name') ?? '').trim()
+
     try {
-      await login(form.get('email'), form.get('password'))
+      if (mode === 'register') {
+        await register(name, email, password)
+      } else {
+        await login(email, password)
+      }
       setNotice('')
+      setNoticeType('info')
       navigate('/profile')
-    } catch {
-      setNotice(t.emailError)
+    } catch (err) {
+      setNoticeType('error')
+      if (err.status === 409) {
+        setNotice(t.emailExistsError)
+      } else if (err.status === 400 || err.status === 401) {
+        setNotice(t.emailError)
+      } else {
+        setNotice(t.authUnavailable)
+      }
     }
   }
 
@@ -138,7 +158,21 @@ function App() {
               />
             }
           />
-          <Route path="/login" element={<Login t={t} notice={notice} onSubmit={handleSignIn} />} />
+          <Route
+            path="/login"
+            element={
+              <Login
+                t={t}
+                notice={notice}
+                noticeType={noticeType}
+                onClearNotice={() => {
+                  setNotice('')
+                  setNoticeType('info')
+                }}
+                onSubmit={handleSignIn}
+              />
+            }
+          />
           <Route
             path="/profile"
             element={

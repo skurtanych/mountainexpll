@@ -134,6 +134,33 @@
 .login-form__symbol {
   display: none;
 }
+.login-form__tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 28px;
+  padding: 6px;
+  border: 1px solid rgba(73, 117, 82, 0.35);
+  border-radius: 18px;
+  background: #0b1711;
+}
+.login-form__tab {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 13px;
+  background: transparent;
+  color: #929b9e;
+  font: 600 14px/1 var(--sans);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.login-form__tab.is-active {
+  background: rgba(174, 238, 145, 0.14);
+  color: var(--lime);
+}
 .login-form h1 {
   margin: 0 0 8px;
   color: var(--white);

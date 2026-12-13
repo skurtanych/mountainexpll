@@ -12,7 +12,7 @@ function reply(body, status = 200) {
   return { ok: status < 400, status, json: async () => body }
 }
 
-function mockApi({ bookings = [] } = {}) {
+function mockApi({ bookings = [], authMeStatus = 200 } = {}) {
   const fetchMock = vi.fn(async (url, options = {}) => {
     const { pathname } = new URL(url)
     const method = options.method ?? 'GET'
@@ -24,6 +24,16 @@ function mockApi({ bookings = [] } = {}) {
         return reply({ message: 'Invalid email or password' }, 401)
       }
       return reply({ token: 'test-token', user: { id: 1, name: 'Hiker', email } })
+    }
+    if (pathname === '/auth/register' && method === 'POST') {
+      const { name, email } = JSON.parse(options.body)
+      return reply({ token: 'new-user-token', user: { id: 2, name, email } }, 201)
+    }
+    if (pathname === '/auth/me' && method === 'GET') {
+      if (authMeStatus !== 200) {
+        return reply({ message: 'Invalid or expired token' }, authMeStatus)
+      }
+      return reply({ user: { id: 1, name: 'Hiker', email: 'hiker@example.com' } })
     }
     if (pathname === '/bookings' && method === 'GET') return reply(bookings)
     return reply({ message: 'Not found' }, 404)
@@ -132,5 +142,38 @@ describe('Mountains Expeditions', () => {
     renderApp('/no-such-page')
 
     expect(await screen.findByRole('heading', { name: '404', level: 1 })).toBeVisible()
+  })
+
+  it('registers a new user and opens the profile page', async () => {
+    mockApi({ bookings: [] })
+    const user = userEvent.setup()
+    renderApp('/login')
+
+    await user.click(screen.getByRole('tab', { name: 'Зареєструватися' }))
+    await user.type(screen.getByLabelText('Ім’я'), 'Olena')
+    await user.type(screen.getByLabelText('Електронна пошта'), 'olena@example.com')
+    await user.type(screen.getByLabelText('Пароль'), 'carpathians123')
+    await user.click(screen.getByRole('button', { name: 'Зареєструватися' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Особистий кабінет', level: 1 }),
+    ).toBeVisible()
+    expect(localStorage.getItem('mountains-token')).toBe('new-user-token')
+    expect(JSON.parse(localStorage.getItem('mountains-user')).name).toBe('Olena')
+  })
+
+  it('clears an invalid stored session and redirects to login', async () => {
+    localStorage.setItem('mountains-token', 'stale-token')
+    localStorage.setItem(
+      'mountains-user',
+      JSON.stringify({ id: 99, name: 'Stale', email: 'stale@example.com' }),
+    )
+    mockApi({ authMeStatus: 401 })
+
+    renderApp('/profile')
+
+    expect(await screen.findByLabelText('Електронна пошта')).toBeVisible()
+    expect(localStorage.getItem('mountains-token')).toBeNull()
+    expect(localStorage.getItem('mountains-user')).toBeNull()
   })
 })

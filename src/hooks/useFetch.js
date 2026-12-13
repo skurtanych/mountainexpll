@@ -1,5 +1,5 @@
-import { authHeaders } from '../api/token'
 import { useEffect, useState } from 'react'
+import { authHeaders, getToken } from '../api/token'
 
 export function useFetch(url) {
   const [result, setResult] = useState({ url: null, data: null, error: null })
@@ -10,8 +10,14 @@ export function useFetch(url) {
     const controller = new AbortController()
 
     fetch(url, { method: 'GET', headers: authHeaders(), signal: controller.signal })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      .then(async (res) => {
+        if (!res.ok) {
+          if (res.status === 401 && getToken()) {
+            window.dispatchEvent(new Event('mountains:unauthorized'))
+          }
+          const body = await res.json().catch(() => ({}))
+          throw new Error(body.message ?? `HTTP ${res.status}`)
+        }
         return res.json()
       })
       .then((data) => setResult({ url, data, error: null }))

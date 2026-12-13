@@ -1,6 +1,6 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_URL } from '../api/config'
-import { clearToken, getToken, setToken } from '../api/token'
+import { authHeaders, clearToken, getToken, setToken } from '../api/token'
 import { AuthContext } from './authContext'
 
 const STORAGE_KEY = 'mountains-user'
@@ -21,7 +21,11 @@ async function authenticate(path, body) {
     body: JSON.stringify(body),
   })
   const data = await res.json().catch(() => ({}))
-  if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`)
+  if (!res.ok) {
+    const err = new Error(data.message ?? `HTTP ${res.status}`)
+    err.status = res.status
+    throw err
+  }
   return data
 }
 
@@ -30,10 +34,62 @@ export default function AuthProvider({ children }) {
 
   const saveSession = useCallback((data) => {
     setToken(data.token)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data.user))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data.user))
+    } catch {
+      // ignore storage errors
+    }
     setUser(data.user)
     return data.user
   }, [])
+
+  const logout = useCallback(() => {
+    clearToken()
+    try {
+      localStorage.removeItem(STORAGE_KEY)
+    } catch {
+      // ignore storage errors
+    }
+    setUser(null)
+  }, [])
+
+  useEffect(() => {
+    const handleUnauthorized = () => logout()
+    window.addEventListener('mountains:unauthorized', handleUnauthorized)
+    return () => window.removeEventListener('mountains:unauthorized', handleUnauthorized)
+  }, [logout])
+
+  useEffect(() => {
+    if (!getToken()) return undefined
+    const controller = new AbortController()
+
+    fetch(`${API_URL}/auth/me`, {
+      method: 'GET',
+      headers: authHeaders(),
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 403) {
+          logout()
+          return
+        }
+        if (!res.ok) return
+        const data = await res.json().catch(() => null)
+        if (data?.user) {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.user))
+          } catch {
+            // ignore storage errors
+          }
+          setUser(data.user)
+        }
+      })
+      .catch(() => {
+        // ignore network/abort errors so offline/transient hiccups do not drop valid state
+      })
+
+    return () => controller.abort()
+  }, [logout])
 
   const login = useCallback(
     async (email, password) => saveSession(await authenticate('/auth/login', { email, password })),
@@ -45,12 +101,6 @@ export default function AuthProvider({ children }) {
       saveSession(await authenticate('/auth/register', { name, email, password })),
     [saveSession],
   )
-
-  const logout = useCallback(() => {
-    clearToken()
-    localStorage.removeItem(STORAGE_KEY)
-    setUser(null)
-  }, [])
 
   const value = useMemo(() => ({ user, login, register, logout }), [user, login, register, logout])
   return <AuthContext value={value}>{children}</AuthContext>

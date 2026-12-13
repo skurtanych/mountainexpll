@@ -37,8 +37,3 @@ CREATE TABLE IF NOT EXISTS bookings (
   CONSTRAINT fk_bookings_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_bookings_mountain FOREIGN KEY (mountain_id) REFERENCES mountains(id)
 );
-
-USE mountains;
-SELECT id, name_ua FROM mountains;
-
-SELECT id, name, email FROM users;
