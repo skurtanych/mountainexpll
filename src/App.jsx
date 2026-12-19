@@ -1,19 +1,20 @@
 import { useEffect, useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router'
 import styles from './App.module.css'
+import { API_URL } from './api/config'
 import Footer from './components/Footer'
 import Header from './components/Header'
 import MountainModal from './components/MountainModal'
+import ProtectedRoute from './components/ProtectedRoute'
 import { copy } from './data/copy'
-import { demoBookings } from './data/demoBookings'
-import { mountains } from './data/mountains'
+import { useAuth } from './hooks/useAuth'
+import { useFetch } from './hooks/useFetch'
+import { useMutation } from './hooks/useMutation'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Mountains from './pages/Mountains'
 import NotFound from './pages/NotFound'
 import Profile from './pages/Profile'
-
-const demoUser = { email: 'traveler@mountains.ua', name: 'traveler' }
 
 function App() {
   const navigate = useNavigate()
@@ -21,7 +22,19 @@ function App() {
   const [language, setLanguage] = useState('ua')
   const [selectedMountain, setSelectedMountain] = useState(null)
   const [notice, setNotice] = useState('')
+  const [noticeType, setNoticeType] = useState('info')
+  const [bookingError, setBookingError] = useState('')
   const t = copy[language]
+
+  const { user, login, register } = useAuth()
+  const { mutate } = useMutation()
+  const mountainsQuery = useFetch(`${API_URL}/mountains`)
+  const mountains = mountainsQuery.data ?? []
+  const status = {
+    loading: mountainsQuery.loading,
+    error: mountainsQuery.error,
+    refetch: mountainsQuery.refetch,
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -30,7 +43,10 @@ function App() {
   useEffect(() => {
     if (!selectedMountain) return undefined
     const handleEscape = (event) => {
-      if (event.key === 'Escape') setSelectedMountain(null)
+      if (event.key === 'Escape') {
+        setSelectedMountain(null)
+        setBookingError('')
+      }
     }
     window.addEventListener('keydown', handleEscape)
     return () => window.removeEventListener('keydown', handleEscape)
@@ -38,6 +54,8 @@ function App() {
 
   function resetView() {
     setNotice('')
+    setNoticeType('info')
+    setBookingError('')
     setSelectedMountain(null)
   }
 
@@ -46,14 +64,65 @@ function App() {
     navigate(`/${nextPage}`)
   }
 
-  function handleBooking() {
-    setSelectedMountain(null)
-    goTo('login')
+  async function handleBooking(mountain, date) {
+    if (!user) {
+      goTo('login')
+      return
+    }
+    setBookingError('')
+    try {
+      await mutate(`${API_URL}/bookings`, {
+        body: { mountain: mountain.id, date },
+      })
+      setSelectedMountain(null)
+      setNotice(language === 'ua' ? 'Заявку створено' : 'Booking created')
+      setNoticeType('success')
+      navigate('/profile')
+    } catch (err) {
+      const isDuplicate = err.message.includes('already booked')
+      if (language === 'ua') {
+        setBookingError(
+          isDuplicate
+            ? 'Ви вже забронювали цю гору на цю дату. Оберіть іншу дату.'
+            : 'Не вдалося створити заявку. Спробуй ще раз.',
+        )
+      } else {
+        setBookingError(
+          isDuplicate
+            ? 'You already booked this mountain for this date. Choose another date.'
+            : 'Booking failed. Please try again.',
+        )
+      }
+    }
   }
 
-  function handleSignIn(event) {
+  async function handleSignIn(event) {
     event.preventDefault()
-    setNotice(t.authUnavailable)
+    const form = new FormData(event.currentTarget)
+    const mode = form.get('mode') === 'register' ? 'register' : 'login'
+    const email = String(form.get('email') ?? '').trim()
+    const password = String(form.get('password') ?? '')
+    const name = String(form.get('name') ?? '').trim()
+
+    try {
+      if (mode === 'register') {
+        await register(name, email, password)
+      } else {
+        await login(email, password)
+      }
+      setNotice('')
+      setNoticeType('info')
+      navigate('/profile')
+    } catch (err) {
+      setNoticeType('error')
+      if (err.status === 409) {
+        setNotice(t.emailExistsError)
+      } else if (err.status === 400 || err.status === 401) {
+        setNotice(t.emailError)
+      } else {
+        setNotice(t.authUnavailable)
+      }
+    }
   }
 
   const isLogin = pathname === '/login'
@@ -82,26 +151,40 @@ function App() {
             element={
               <Mountains
                 mountains={mountains}
+                status={status}
                 language={language}
                 t={t}
                 onSelect={setSelectedMountain}
               />
             }
           />
-          <Route path="/login" element={<Login t={t} notice={notice} onSubmit={handleSignIn} />} />
+          <Route
+            path="/login"
+            element={
+              <Login
+                t={t}
+                notice={notice}
+                noticeType={noticeType}
+                onClearNotice={() => {
+                  setNotice('')
+                  setNoticeType('info')
+                }}
+                onSubmit={handleSignIn}
+              />
+            }
+          />
           <Route
             path="/profile"
             element={
-              <Profile
-                user={demoUser}
-                bookings={demoBookings}
-                mountains={mountains}
-                language={language}
-                t={t}
-                notice=""
-                goTo={goTo}
-                onSignOut={() => goTo('login')}
-              />
+              <ProtectedRoute>
+                <Profile
+                  mountains={mountains}
+                  language={language}
+                  t={t}
+                  notice={notice}
+                  goTo={goTo}
+                />
+              </ProtectedRoute>
             }
           />
           <Route path="*" element={<NotFound />} />
@@ -111,12 +194,17 @@ function App() {
       {!isLogin && <Footer t={t} />}
 
       <MountainModal
+        key={selectedMountain?.id}
         mountain={selectedMountain}
         language={language}
         t={t}
-        user={null}
+        user={user}
+        error={bookingError}
         onBook={handleBooking}
-        onClose={() => setSelectedMountain(null)}
+        onClose={() => {
+          setSelectedMountain(null)
+          setBookingError('')
+        }}
       />
     </div>
   )
