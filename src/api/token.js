@@ -9,6 +9,19 @@ export function getToken() {
 }
 
 export function setToken(token) {
+  try {
+    localStorage.setItem(TOKEN_KEY, token)
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
+}
+
+export function clearToken() {
+  try {
+    localStorage.removeItem(TOKEN_KEY)
+  } catch {
+    // ignore storage errors in restricted contexts
+  }
   localStorage.setItem(TOKEN_KEY, token)
 }
 

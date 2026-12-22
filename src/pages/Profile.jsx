@@ -64,8 +64,8 @@ export default function Profile({ mountains, language, t, notice, goTo }) {
         <span className={classNames(styles, 'account-user__avatar')}>
           <UserRound size={20} />
         </span>
-        <span>{user.name}</span>
-        <span className={classNames(styles, 'account-user__email')}>{user.email}</span>
+        <span>{user?.name}</span>
+        <span className={classNames(styles, 'account-user__email')}>{user?.email}</span>
       </div>
       {notice && (
         <div className={classNames(styles, 'notice', 'notice--success')} role="status">
@@ -147,7 +147,6 @@ export default function Profile({ mountains, language, t, notice, goTo }) {
             </div>
           )}
         </QueryState>
-        <p className={classNames(styles, 'booking-panel__note')}>{t.demoNote}</p>
       </section>
 
       {pendingCancel && (

@@ -102,7 +102,7 @@ export default function MountainModal({ mountain, language, t, user, error, onBo
             {user ? t.book : t.loginToBook}
             <ArrowRight size={17} />
           </button>
-          {!user && <p className={classNames(styles, 'mountain-modal__note')}>{t.demoNote}</p>}
+          {!user && <p className={classNames(styles, 'mountain-modal__note')}>{t.bookingNotice}</p>}
         </div>
       </section>
     </div>

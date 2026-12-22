@@ -1,11 +1,21 @@
 # Mountains Expeditions
 
-Responsive React and Vite prototype for exploring Ukrainian Carpathian routes. The interface is available in Ukrainian and English.
+Responsive React and Vite application for exploring Ukrainian Carpathian routes and booking expeditions with an Express + MySQL backend. The interface is available in Ukrainian and English.
 
 ## Run locally
 
+1. Copy `.env.example` to `.env` and fill in your MySQL and JWT settings.
+2. Seed the database and start the API server:
+
 ```sh
 npm install
+npm run seed
+npm run api
+```
+
+3. Start the frontend dev server in another terminal:
+
+```sh
 npm run dev
 ```
 
@@ -15,10 +25,7 @@ npm run dev
 npm run lint
 npm run format:check
 npm run test
-npm run test:e2e
 npm run build
 ```
 
 Vitest and Testing Library cover unit tests. Cypress runs end-to-end scenarios on a separate Vite server. Husky runs lint-staged before commits, applying ESLint and Prettier to staged files.
-
-The sign-in and booking flow is a browser-only demo. It does not authenticate users or submit reservations to a server; demo account and booking data are stored in local storage.

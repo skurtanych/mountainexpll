@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { authHeaders, getToken } from '../api/token'
 import { authHeaders } from '../api/token'
 
 export function useMutation() {
@@ -15,6 +16,14 @@ export function useMutation() {
         body: body ? JSON.stringify(body) : undefined,
       })
       const data = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        if (res.status === 401 && getToken()) {
+          window.dispatchEvent(new Event('mountains:unauthorized'))
+        }
+        const err = new Error(data.message ?? `HTTP ${res.status}`)
+        err.status = res.status
+        throw err
+      }
       if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`)
       return data
     } catch (err) {

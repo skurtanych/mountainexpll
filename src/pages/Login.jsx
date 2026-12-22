@@ -1,9 +1,14 @@
 import { MountainSnow } from 'lucide-react'
+import { Navigate } from 'react-router'
 import LoginForm from '../components/LoginForm'
+import { useAuth } from '../hooks/useAuth'
 import styles from './Login.module.css'
 import { classNames } from '../classNames'
 
-export default function Login({ t, notice, onSubmit }) {
+export default function Login({ t, notice, noticeType, onClearNotice, onSubmit }) {
+  const { user } = useAuth()
+  if (user) return <Navigate to="/profile" replace />
+
   return (
     <section className={classNames(styles, 'account', 'section-wrap', 'account--login')}>
       <div className={classNames(styles, 'login-layout')}>
@@ -23,7 +28,13 @@ export default function Login({ t, notice, onSubmit }) {
             strokeWidth={0.8}
           />
         </div>
-        <LoginForm t={t} notice={notice} onSubmit={onSubmit} />
+        <LoginForm
+          t={t}
+          notice={notice}
+          noticeType={noticeType}
+          onClearNotice={onClearNotice}
+          onSubmit={onSubmit}
+        />
       </div>
     </section>
   )
