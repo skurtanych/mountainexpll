@@ -13,6 +13,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
+    "test:e2e": "start-server-and-test dev:e2e http://127.0.0.1:4174 cypress:run",
+    "cypress:run": "cypress run",
+    "preview": "vite preview",
+    "prepare": "husky",
+    "api": "node --watch server/index.js"
     "test:e2e": "start-server-and-test api:e2e http://127.0.0.1:3001/mountains dev:e2e http://127.0.0.1:4174 cypress:run",
     "test:e2e:chrome": "start-server-and-test api:e2e http://127.0.0.1:3001/mountains dev:e2e http://127.0.0.1:4174 cypress:run:chrome",
     "test:e2e:electron": "start-server-and-test api:e2e http://127.0.0.1:3001/mountains dev:e2e http://127.0.0.1:4174 cypress:run:electron",
@@ -28,7 +33,6 @@
     "preview": "vite preview",
     "prepare": "husky",
     "api": "node --watch server/index.js",
-    "api:e2e": "node server/index.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
