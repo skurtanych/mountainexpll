@@ -1,3 +1,4 @@
+import { authHeaders } from '../api/token'
 import { useEffect, useState } from 'react'
 import { authHeaders, getToken } from '../api/token'
 
@@ -18,6 +19,8 @@ export function useFetch(url) {
           const body = await res.json().catch(() => ({}))
           throw new Error(body.message ?? `HTTP ${res.status}`)
         }
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
         return res.json()
       })
       .then((data) => setResult({ url, data, error: null }))

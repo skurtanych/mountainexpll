@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { API_URL } from '../api/config'
 import { authHeaders, clearToken, getToken, setToken } from '../api/token'
+import { clearToken, getToken, setToken } from '../api/token'
 import { AuthContext } from './authContext'
 
 const STORAGE_KEY = 'mountains-user'
@@ -26,6 +27,7 @@ async function authenticate(path, body) {
     err.status = res.status
     throw err
   }
+  if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`)
   return data
 }
 
@@ -39,9 +41,21 @@ export default function AuthProvider({ children }) {
     } catch {
       // ignore storage errors
     }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data.user))
     setUser(data.user)
     return data.user
   }, [])
+
+  const login = useCallback(
+    async (email, password) => saveSession(await authenticate('/auth/login', { email, password })),
+    [saveSession],
+  )
+
+  const register = useCallback(
+    async (name, email, password) =>
+      saveSession(await authenticate('/auth/register', { name, email, password })),
+    [saveSession],
+  )
 
   const logout = useCallback(() => {
     clearToken()
@@ -101,6 +115,10 @@ export default function AuthProvider({ children }) {
       saveSession(await authenticate('/auth/register', { name, email, password })),
     [saveSession],
   )
+
+    localStorage.removeItem(STORAGE_KEY)
+    setUser(null)
+  }, [])
 
   const value = useMemo(() => ({ user, login, register, logout }), [user, login, register, logout])
   return <AuthContext value={value}>{children}</AuthContext>

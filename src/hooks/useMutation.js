@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { authHeaders, getToken } from '../api/token'
+import { authHeaders } from '../api/token'
 
 export function useMutation() {
   const [loading, setLoading] = useState(false)
@@ -23,6 +24,7 @@ export function useMutation() {
         err.status = res.status
         throw err
       }
+      if (!res.ok) throw new Error(data.message ?? `HTTP ${res.status}`)
       return data
     } catch (err) {
       setError(err.message)

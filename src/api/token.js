@@ -22,6 +22,11 @@ export function clearToken() {
   } catch {
     // ignore storage errors in restricted contexts
   }
+  localStorage.setItem(TOKEN_KEY, token)
+}
+
+export function clearToken() {
+  localStorage.removeItem(TOKEN_KEY)
 }
 
 export function authHeaders() {
